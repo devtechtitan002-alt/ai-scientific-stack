@@ -15,6 +15,32 @@ import pandas as pd
 import numpy as np
 
 
+# DF from Dictionary of (lists/tuples/1D numpy arrays)
+
+df_arrays = pd.DataFrame({
+    "name": np.array(["Alice", "Bob", "Charlie"]),
+    "age": np.array([25, 30, 35]),
+})
+
+print(df_arrays)
+
+
+# DF from List of Lists, lists of tuples or lists of Dictionary
+
+# List of tuples (each tuple = 1 row)
+rows_tuple = [("Alice", 25), ("Bob", 30)]
+df_from_tuples = pd.DataFrame(rows_tuple, columns=["name", "age"])
+
+# List of dictionaries (missing keys automatically become NaN)
+records = [
+    {"name": "Alice", "age": 25},
+    {"name": "Bob", "city": "Chennai"},  # 'age' missing here; 'city' missing in row 0
+]
+df_from_records = pd.DataFrame(records)
+
+print(df_from_tuples)
+print(df_from_records)
+
 # ============================================================
 # TOPIC 1 — CREATING DATAFRAMES FROM DICTIONARIES
 # ============================================================
@@ -33,7 +59,7 @@ employee_data = {
 }
 
 # TODO 1.1: Create a DataFrame from employee_data.
-employees_from_dict = None
+employees_from_dict = pd.DataFrame(employee_data)
 
 expected_1_1 = pd.DataFrame(employee_data)
 
@@ -57,7 +83,7 @@ department_data = {
 }
 
 # TODO 1.2: Create a DataFrame from department_data.
-departments = None
+departments = pd.DataFrame(department_data)
 
 expected_1_2 = pd.DataFrame(department_data)
 
@@ -78,7 +104,7 @@ product_data = {
 }
 
 # TODO 1.3: Create a DataFrame from product_data.
-products = None
+products = pd.DataFrame(product_data)
 
 expected_1_3 = pd.DataFrame(product_data)
 
@@ -102,7 +128,10 @@ unequal_data = {
 # Catch the ValueError and store its class name.
 creation_error = None
 
-# Write your logic here.
+try:
+    pd.DataFrame(unequal_data)
+except ValueError as ve:
+    creation_error = type(ve).__name__
 
 assert creation_error == "ValueError"
 
@@ -126,7 +155,7 @@ student_records = [
 
 # TODO 2.1: Create a DataFrame.
 # Columns: Name, Marks, City.
-students_from_lists = None
+students_from_lists = pd.DataFrame(student_records,columns=["Name","Marks","City"])
 
 expected_2_1 = pd.DataFrame(
     student_records,
@@ -151,7 +180,7 @@ sales_records = [
 
 # TODO 2.2: Create a DataFrame.
 # Columns: Product, Quantity, Price.
-sales_from_tuples = None
+sales_from_tuples = pd.DataFrame(sales_records,columns=["Product","Quantity","Price"])
 
 expected_2_2 = pd.DataFrame(
     sales_records,
@@ -177,7 +206,7 @@ customer_records = [
 
 # TODO 2.3: Create a DataFrame from customer_records.
 # Do not manually insert missing values.
-customers_from_dicts = None
+customers_from_dicts = pd.DataFrame(customer_records)
 
 expected_2_3 = pd.DataFrame(customer_records)
 
@@ -194,7 +223,7 @@ assert pd.isna(customers_from_dicts.loc[2, "City"])
 # ------------------------------------------------------------
 
 # TODO 2.4: Find the number of rows and columns.
-student_dimensions = None
+student_dimensions = students_from_lists.shape
 
 expected_2_4 = (3, 3)
 
@@ -236,7 +265,7 @@ employee_records = [
 # TODO 3.1: Create a DataFrame with only:
 # Name, Salary, Department
 # Preserve this exact column order.
-selected_during_creation = None
+selected_during_creation = pd.DataFrame(employee_records,columns=["Name","Salary","Department"])
 
 expected_3_1 = pd.DataFrame(
     employee_records,
@@ -258,7 +287,7 @@ assert selected_during_creation.equals(expected_3_1)
 #
 # Bonus does not exist in employee_records.
 # Let Pandas handle it.
-employees_with_bonus_column = None
+employees_with_bonus_column = pd.DataFrame(employee_records,columns=["Name","Age","Salary","Bonus"])
 
 expected_3_2 = pd.DataFrame(
     employee_records,
@@ -278,7 +307,7 @@ assert employees_with_bonus_column["Bonus"].isna().all()
 
 # TODO 3.3: Reorder employees_with_bonus_column as:
 # Salary, Name, Bonus, Age
-reordered_employees = None
+reordered_employees = pd.DataFrame(expected_3_2,columns=["Salary","Name","Bonus","Age"])
 
 expected_3_3 = expected_3_2[
     ["Salary", "Name", "Bonus", "Age"]
@@ -303,7 +332,7 @@ book_data = {
 }
 
 # TODO 4.1: Create a DataFrame using the default index.
-books = None
+books = pd.DataFrame(book_data)
 
 expected_4_1 = pd.DataFrame(book_data)
 
@@ -320,7 +349,7 @@ assert books.index.equals(pd.RangeIndex(start=0, stop=3))
 
 # TODO 4.2: Create a DataFrame with these indexes:
 # B101, B102, B103
-books_indexed = None
+books_indexed = pd.DataFrame(book_data,index=["B101", "B102" , "B103"])
 
 expected_4_2 = pd.DataFrame(
     book_data,
@@ -349,7 +378,7 @@ science_marks = pd.Series(
 
 # TODO 4.3: Create a DataFrame using both Series.
 # Pandas must align the values by their index labels.
-subject_marks = None
+subject_marks = pd.DataFrame({"Maths":maths_marks,"Science":science_marks})
 
 expected_4_3 = pd.DataFrame({
     "Maths": maths_marks,
@@ -379,7 +408,7 @@ attendance_array = np.array([22, 20, 24, 18])
 
 # TODO 5.1: Create a DataFrame with one column:
 # Attendance
-attendance = None
+attendance = pd.DataFrame(attendance_array,columns=["Attendance"])
 
 expected_5_1 = pd.DataFrame({
     "Attendance": attendance_array
@@ -404,7 +433,7 @@ marks_array = np.array([
 
 # TODO 5.2: Convert marks_array into a DataFrame.
 # Columns: Maths, Physics, Chemistry.
-marks = None
+marks = pd.DataFrame(marks_array,columns=["Maths","Physics","Chemistry"])
 
 expected_5_2 = pd.DataFrame(
     marks_array,
@@ -422,7 +451,7 @@ assert marks.equals(expected_5_2)
 
 # TODO 5.3: Create the same DataFrame with indexes:
 # S101, S102, S103.
-indexed_marks = None
+indexed_marks = pd.DataFrame(marks_array,columns=["Maths","Physics","Chemistry"],index=["S101", "S102", "S103"])
 
 expected_5_3 = pd.DataFrame(
     marks_array,
@@ -441,10 +470,11 @@ assert indexed_marks.equals(expected_5_3)
 # ------------------------------------------------------------
 
 numbers = np.arange(1, 13)
+numbers = numbers.reshape(4,3)
 
 # TODO 5.4: Reshape numbers into 4 rows and 3 columns,
 # then create a DataFrame with columns A, B, C.
-number_table = None
+number_table = pd.DataFrame(numbers, columns=["A","B","C"])
 
 expected_5_4 = pd.DataFrame(
     numbers.reshape(4, 3),
@@ -475,7 +505,7 @@ order_records = [
 ]
 
 # TODO 6.1: Create a DataFrame from order_records.
-orders = None
+orders = pd.DataFrame(order_records)
 
 expected_6_1 = pd.DataFrame(order_records)
 
@@ -498,13 +528,13 @@ missing_data = {
 }
 
 # TODO 6.2: Create a DataFrame.
-missing_students = None
+missing_students = pd.DataFrame(missing_data)
 
 # TODO 6.3: Identify all missing positions.
-missing_student_mask = None
+missing_student_mask = missing_students.isna()
 
 # TODO 6.4: Count missing values in each column.
-missing_student_counts = None
+missing_student_counts = missing_student_mask.sum()
 
 expected_6_2 = pd.DataFrame(missing_data)
 expected_6_3 = expected_6_2.isna()
@@ -527,10 +557,10 @@ numeric_data = {
 }
 
 # TODO 6.5: Create a DataFrame.
-numeric_table = None
+numeric_table = pd.DataFrame(numeric_data)
 
 # TODO 6.6: Inspect the data types.
-numeric_dtypes = None
+numeric_dtypes = numeric_table.dtypes
 
 expected_6_5 = pd.DataFrame(numeric_data)
 expected_6_6 = expected_6_5.dtypes
@@ -552,7 +582,7 @@ assert numeric_table["Values_With_Missing"].dtype == np.float64
 # ------------------------------------------------------------
 
 # TODO 7.1: Create a completely empty DataFrame.
-empty_table = None
+empty_table = pd.DataFrame()
 
 expected_7_1 = pd.DataFrame()
 
@@ -569,7 +599,7 @@ assert empty_table.shape == (0, 0)
 
 # TODO 7.2: Create an empty DataFrame with:
 # Product, Price, Stock
-empty_inventory = None
+empty_inventory = pd.DataFrame(columns=["Product","Price","Stock"])
 
 expected_7_2 = pd.DataFrame(
     columns=["Product", "Price", "Stock"]
@@ -595,6 +625,15 @@ assert empty_inventory.columns.tolist() == [
 # P103: Monitor, 12000, 15
 #
 # Use P101, P102, P103 as indexes.
+product = ["Laptop","Mouse","Monitor"]
+price = [45000,500,12000]
+stock = [10,50,15]
+
+empty_inventory = pd.DataFrame({
+    "Product":product,
+    "Price":price,
+    "Stock":stock
+},index=["P101", "P102", "P103"])
 
 # Write your logic here.
 
@@ -623,10 +662,10 @@ assert empty_inventory.astype({
 # ------------------------------------------------------------
 
 # TODO 7.4: Store the final shape.
-inventory_shape = None
+inventory_shape = empty_inventory.shape
 
 # TODO 7.5: Store the final column names as a list.
-inventory_columns = None
+inventory_columns = empty_inventory.columns.tolist()
 
 assert inventory_shape == (3, 3)
 assert inventory_columns == ["Product", "Price", "Stock"]
@@ -650,7 +689,7 @@ salary_series = pd.Series(
 )
 
 # TODO 8.1: Convert salary_series into a DataFrame.
-salary_dataframe = None
+salary_dataframe = salary_series.to_frame()
 
 expected_8_1 = pd.DataFrame(salary_series)
 
@@ -671,7 +710,7 @@ employee_source = pd.DataFrame({
 }, index=["E101", "E102", "E103"])
 
 # TODO 8.2: Create another DataFrame from employee_source.
-employee_copy_source = None
+employee_copy_source = pd.DataFrame(employee_source)
 
 assert employee_copy_source.equals(employee_source)
 
@@ -684,7 +723,7 @@ assert employee_copy_source.equals(employee_source)
 
 # TODO 8.3: Create a DataFrame from employee_source
 # containing only Name and Salary.
-basic_employee_data = None
+basic_employee_data = pd.DataFrame(employee_source,columns=["Name","Salary"])
 
 expected_8_3 = employee_source[["Name", "Salary"]]
 
@@ -699,15 +738,19 @@ assert basic_employee_data.equals(expected_8_3)
 # ------------------------------------------------------------
 
 # TODO 8.4: Create an independent copy.
-independent_employee_copy = None
+independent_employee_copy = employee_source.copy()
 
 # TODO 8.5: Change E101 Salary to 40000
 # in independent_employee_copy only.
-
+independent_employee_copy.loc["E101","Salary"] = 40000
 # Write your logic here.
 
 # TODO 8.6: Check whether employee_source is unchanged.
-employee_source_preserved = None
+employee_source_preserved = employee_source.equals(pd.DataFrame({
+    "Name": ["Arun", "Bala", "Charan"],
+    "Department": ["IT", "HR", "IT"],
+    "Salary": [35000, 45000, 40000]
+}, index=["E101", "E102", "E103"]))
 
 expected_copy = employee_source.copy()
 expected_copy.loc["E101", "Salary"] = 40000
@@ -737,13 +780,13 @@ inspection_data = pd.DataFrame({
 # ------------------------------------------------------------
 
 # TODO 9.1: Get the shape.
-inspection_shape = None
+inspection_shape = inspection_data.shape
 
 # TODO 9.2: Get the total number of elements.
-inspection_size = None
+inspection_size = inspection_data.size
 
 # TODO 9.3: Get the number of dimensions.
-inspection_ndim = None
+inspection_ndim = inspection_data.ndim
 
 assert inspection_shape == (3, 3)
 assert inspection_size == 9
@@ -760,16 +803,16 @@ assert inspection_ndim == 2
 # ------------------------------------------------------------
 
 # TODO 9.4: Get column names as a list.
-inspection_columns = None
+inspection_columns = inspection_data.columns.tolist()
 
 # TODO 9.5: Get index labels as a list.
-inspection_index = None
+inspection_index = inspection_data.index.tolist()
 
 # TODO 9.6: Get column data types.
-inspection_dtypes = None
+inspection_dtypes = inspection_data.dtypes
 
 # TODO 9.7: Get the underlying NumPy values.
-inspection_values = None
+inspection_values = inspection_data.values
 
 expected_columns = ["Name", "Marks", "City"]
 expected_index = ["S101", "S102", "S103"]
@@ -797,11 +840,11 @@ different_data.loc["S101", "Marks"] = 90
 
 # TODO 9.8: Check whether inspection_data and same_data
 # are equal.
-same_data_check = None
+same_data_check = inspection_data.equals(same_data)
 
 # TODO 9.9: Check whether inspection_data and different_data
 # are equal.
-different_data_check = None
+different_data_check = inspection_data.equals(different_data)
 
 assert same_data_check == True
 assert different_data_check == False
@@ -816,14 +859,14 @@ assert different_data_check == False
 # ------------------------------------------------------------
 
 # TODO 9.10: Check whether the first student's marks are 85.
-first_student_marks_check = None
+first_student_marks_check = inspection_data.loc["S101"]["Marks"] == 85
 
 # TODO 9.11: Check whether the DataFrame has exactly
 # 3 rows and 3 columns.
-dimensions_check = None
+dimensions_check = inspection_data.shape == (3,3)
 
 # TODO 9.12: Check whether all three expected columns exist.
-required_columns_check = None
+required_columns_check = len(inspection_data.columns.tolist()) == 3
 
 assert first_student_marks_check == True
 assert dimensions_check == True
